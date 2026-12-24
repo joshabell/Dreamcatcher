@@ -45,7 +45,7 @@ $B all                               # after editing rootfs-overlay/ or the post
 - The MUSB OTG port needs `&otg_sram { status = "okay"; }`. Without it the probe fails with -EBUSY and the board never appears on USB. It also needs `dr_mode = "peripheral"`.
 - IPv6 is deliberately off. That means the nftables `inet` family isn't available (`NF_TABLES_INET` depends on IPv6), so the firewall uses an `ip` table, and sysctl and sshd are IPv4-only.
 - `sunxi_defconfig` turns WIRELESS and WLAN off. The fragment turns them back on for USB Wi-Fi dongles.
-- The board has **no RTL-SDR**. The on-board radio is a Semtech LoRa-type chip on SPI2, driven by a closed blob. SDR work uses a USB dongle on the EHCI host port.
+- The board has **no RTL-SDR**. The on-board radio is a Semtech SX1280 (2.4 GHz LoRa) on SPI2 behind a Qorvo RFFC5072 mixer, which is bit-banged on PE5–PE8. Pins, evidence and limits are in docs/radio.md, and `tools/radio-probe/` has read-only checks. It is not an SDR, so narrowband work uses a USB dongle on the EHCI host port. The diagram is generated: edit `tools/diagram/gen_hw_svg.py`, then run `python3 tools/diagram/gen_hw_svg.py docs/hardware-architecture.svg`.
 - The LNB bias-tee (I2C0 0x60, TPS6523x-like) can only output 13–19.8 V. It can't supply 5 V for L-band LNAs.
 - The board has no RTC and no NTP, so the clock starts at 1970 on every boot.
 

@@ -12,16 +12,20 @@ firmware. All Othernet services are removed and nothing phones home.
 - `lnbctl` for the on-board LNB bias-tee (**off at boot**)
 
 See [docs/hardware.md](docs/hardware.md), [docs/stock-image-audit.md](docs/stock-image-audit.md),
-[docs/roadmap.md](docs/roadmap.md) and [docs/secrets.md](docs/secrets.md).
+[docs/roadmap.md](docs/roadmap.md), [docs/radio.md](docs/radio.md), [docs/backlog.md](docs/backlog.md)
+and [docs/secrets.md](docs/secrets.md).
 
 ## Hardware
 
 ![Dreamcatcher v3.05 hardware architecture](docs/hardware-architecture.svg)
 
 An Allwinner A13 with 256 MB DDR3 and an AXP209 PMIC. The RF front end is an
-LNB bias-tee, a mixer and a LoRa-only transceiver: there is **no general-purpose
-SDR on the board**, so SDR work uses a USB RTL-SDR on the host port. Details
-and pin assignments are in [docs/hardware.md](docs/hardware.md).
+LNB bias-tee, a Qorvo RFFC5072 mixer and a Semtech SX1280 2.4 GHz LoRa
+transceiver. The radio works under this OS but is **not an SDR**, so narrowband
+work (Inmarsat STD-C, weather satellites, ADS-B) uses a USB RTL-SDR on the host
+port. See [docs/hardware.md](docs/hardware.md) for pins,
+[docs/radio.md](docs/radio.md) for the radio, and
+[docs/backlog.md](docs/backlog.md) for project ideas and the hardware each needs.
 
 ## Layout
 
@@ -35,7 +39,9 @@ br2-external/                 Buildroot external tree
     boot.cmd, genimage.cfg           boot script, SD card layout
     post-build.sh, post-image.sh, users.table
     rootfs-overlay/                  init scripts, firewall, sshd, lnbctl …
-docs/                         hardware map, audit, roadmap
+docs/                         hardware map, radio, backlog, audit, roadmap
+tools/radio-probe/            read-only SX1280 / RFFC5072 checks (run on the board)
+tools/diagram/                generator for docs/hardware-architecture.svg
 backup/   (git-ignored)       stock card image + extracted boot files
 secrets/  (git-ignored)       authorized_keys, optional root.hash
 build/    (git-ignored)       Buildroot, downloads, output

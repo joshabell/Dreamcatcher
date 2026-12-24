@@ -1,3 +1,5 @@
 /build/
 /backup/
 /secrets/
+/tools/radio-probe/sx1280probe
+/tools/radio-probe/rffcprobe
