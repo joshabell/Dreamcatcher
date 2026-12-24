@@ -1,0 +1,146 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="950" viewBox="0 0 1440 950" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title>Othernet (Outernet) Dreamcatcher v3.05 hardware architecture</title>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#424a53"/></marker><marker id="arrs" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#424a53"/></marker></defs>
+<rect x="0" y="0" width="1440" height="950" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1"/>
+<text x="40" y="42" font-size="20" font-weight="700" fill="#1f2328" text-anchor="start">Othernet (Outernet) Dreamcatcher v3.05: hardware architecture</text>
+<text x="40" y="64" font-size="12" font-weight="normal" fill="#57606a" text-anchor="start">Allwinner A13 board, as mapped from the stock firmware and board photo. No public schematic exists for this revision.</text>
+<rect x="20" y="190" width="1110" height="665" rx="12" fill="#f4f8f2" stroke="#5f8a55" stroke-width="1.6"/>
+<text x="1114" y="212" font-size="11" font-weight="700" fill="#5f8a55" text-anchor="end">DREAMCATCHER v3.05 PCB</text>
+<rect x="40" y="96.0" width="300" height="64" rx="6" fill="#ffffff" stroke="#8c959f" stroke-width="1.4" stroke-dasharray="6 4"/>
+<text x="190.0" y="118.0" font-size="12" font-weight="600" fill="#1f2328" text-anchor="middle">Ku-band LNB (off-board)</text>
+<text x="190.0" y="132.0" font-size="10.5" font-weight="normal" fill="#57606a" text-anchor="middle">e.g. Avenger PLL312S-2, LO 10.75 GHz</text>
+<text x="190.0" y="146.0" font-size="10.5" font-weight="normal" fill="#57606a" text-anchor="middle">11.7–12.2 GHz → IF 950–1450 MHz</text>
+<line x1="190" y1="160" x2="190" y2="370" stroke="#424a53" stroke-width="2"/>
+<text x="200" y="222" font-size="10.5" font-weight="600" fill="#57606a" text-anchor="start">coax (F connector)</text>
+<text x="200" y="238" font-size="10.5" font-weight="normal" fill="#57606a" text-anchor="start">↓ IF 950–1450 MHz</text>
+<text x="200" y="254" font-size="10.5" font-weight="normal" fill="#57606a" text-anchor="start">↑ 13–19.8 V DC + 22 kHz tone</text>
+<rect x="40" y="300" width="300" height="420" rx="10" fill="#fdf4e4" stroke="#b7791f" stroke-width="1.4"/>
+<text x="52" y="320" font-size="11" font-weight="700" fill="#b7791f" text-anchor="start">RF FRONT END</text>
+<rect x="60" y="370.0" width="260" height="80" rx="6" fill="#ffffff" stroke="#b7791f" stroke-width="1.4"/>
+<text x="190.0" y="393.0" font-size="12" font-weight="600" fill="#1f2328" text-anchor="middle">LNB bias-tee controller</text>
+<text x="190.0" y="407.0" font-size="10.5" font-weight="normal" fill="#57606a" text-anchor="middle">I2C0 @ 0x60, TI TPS6523x-like*</text>
+<text x="190.0" y="421.0" font-size="10.5" font-weight="normal" fill="#57606a" text-anchor="middle">13 / 18 V (+ steps), 22 kHz tone</text>
+<text x="190.0" y="435.0" font-size="10.5" font-weight="normal" fill="#57606a" text-anchor="middle">no 5 V setting · off at boot</text>
+<line x1="190" y1="450" x2="190" y2="502" stroke="#424a53" stroke-width="1.4" marker-end="url(#arr)"/>
+<text x="198" y="480.0" font-size="10.5" font-weight="normal" fill="#57606a" text-anchor="start">IF</text>
+<rect x="60" y="502.0" width="260" height="64" rx="6" fill="#ffffff" stroke="#b7791f" stroke-width="1.4"/>
+<text x="190.0" y="524.0" font-size="12" font-weight="600" fill="#1f2328" text-anchor="middle">Mixer / synthesizer (RF can)</text>
+<text x="190.0" y="538.0" font-size="10.5" font-weight="normal" fill="#57606a" text-anchor="middle">pins EXT_LO · SCLK · SDATA</text>
+<text x="190.0" y="552.0" font-size="10.5" font-weight="normal" fill="#57606a" text-anchor="middle">part unknown</text>
+<line x1="190" y1="566" x2="190" y2="618" stroke="#424a53" stroke-width="1.4" marker-end="url(#arr)"/>
+<rect x="60" y="618.0" width="260" height="80" rx="6" fill="#ffffff" stroke="#b7791f" stroke-width="1.4"/>
+<text x="190.0" y="641.0" font-size="12" font-weight="600" fill="#1f2328" text-anchor="middle">LoRa transceiver (RF can)</text>
+<text x="190.0" y="655.0" font-size="10.5" font-weight="normal" fill="#57606a" text-anchor="middle">Semtech LoRa family (LR11xx?)*</text>
+<text x="190.0" y="669.0" font-size="10.5" font-weight="normal" fill="#57606a" text-anchor="middle">closed-source tuner.bin</text>
+<text x="190.0" y="683.0" font-size="10.5" font-weight="normal" fill="#57606a" text-anchor="middle">LoRa only: not a general SDR</text>
+<rect x="60" y="750.0" width="260" height="64" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<text x="190.0" y="772.0" font-size="12" font-weight="600" fill="#1f2328" text-anchor="middle">Status LEDs</text>
+<text x="190.0" y="786.0" font-size="10.5" font-weight="normal" fill="#57606a" text-anchor="middle">PD12 heartbeat · PD13 SD0 activity</text>
+<text x="190.0" y="800.0" font-size="10.5" font-weight="normal" fill="#57606a" text-anchor="middle">PD2 SD2 activity · PD3 audio</text>
+<rect x="420" y="215.0" width="200" height="56" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<text x="520.0" y="240.0" font-size="12" font-weight="600" fill="#1f2328" text-anchor="middle">X-Powers AXP209 PMIC</text>
+<text x="520.0" y="254.0" font-size="10.5" font-weight="normal" fill="#57606a" text-anchor="middle">I2C0 @ 0x34 · power rails</text>
+<rect x="680" y="215.0" width="200" height="56" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<text x="780.0" y="240.0" font-size="12" font-weight="600" fill="#1f2328" text-anchor="middle">256 MB DDR3</text>
+<text x="780.0" y="254.0" font-size="10.5" font-weight="normal" fill="#57606a" text-anchor="middle">1× SK Hynix H5TQ2G63GFR</text>
+<line x1="520" y1="271" x2="520" y2="300" stroke="#cf5f27" stroke-width="2.2"/>
+<text x="528" y="290" font-size="10" font-weight="600" fill="#cf5f27" text-anchor="start">power</text>
+<line x1="780" y1="271" x2="780" y2="300" stroke="#424a53" stroke-width="2.2"/>
+<text x="788" y="290" font-size="10" font-weight="600" fill="#57606a" text-anchor="start">DRAM bus</text>
+<rect x="400" y="300" width="500" height="523.0" rx="10" fill="#eaf1fb" stroke="#3b6db3" stroke-width="1.8"/>
+<text x="650" y="328" font-size="15" font-weight="700" fill="#1f2328" text-anchor="middle">Allwinner A13 (sun5i)</text>
+<text x="650" y="346" font-size="11" font-weight="normal" fill="#57606a" text-anchor="middle">1× ARM Cortex-A8 with NEON · mainline Linux 6.18</text>
+<rect x="414" y="387.0" width="224" height="46" rx="6" fill="#ffffff" stroke="#3b6db3" stroke-width="1.4"/>
+<text x="526.0" y="407.0" font-size="12" font-weight="600" fill="#1f2328" text-anchor="middle">I2C0</text>
+<text x="526.0" y="421.0" font-size="10.5" font-weight="normal" fill="#57606a" text-anchor="middle">AXP209 @ 0x34 · bias-tee @ 0x60</text>
+<rect x="414" y="449.0" width="224" height="46" rx="6" fill="#ffffff" stroke="#3b6db3" stroke-width="1.4"/>
+<text x="526.0" y="469.0" font-size="12" font-weight="600" fill="#1f2328" text-anchor="middle">GPIO PD24–PD27</text>
+<text x="526.0" y="483.0" font-size="10.5" font-weight="normal" fill="#57606a" text-anchor="middle">4-bit board ID (read by boot.scr)</text>
+<rect x="414" y="511.0" width="224" height="46" rx="6" fill="#ffffff" stroke="#3b6db3" stroke-width="1.4"/>
+<text x="526.0" y="531.0" font-size="12" font-weight="600" fill="#1f2328" text-anchor="middle">GPIO PD4–7, 10, 11, 14, 21, 22</text>
+<text x="526.0" y="545.0" font-size="10.5" font-weight="normal" fill="#57606a" text-anchor="middle">outputs, purpose unknown</text>
+<rect x="414" y="573.0" width="224" height="46" rx="6" fill="#ffffff" stroke="#3b6db3" stroke-width="1.4"/>
+<text x="526.0" y="593.0" font-size="12" font-weight="600" fill="#1f2328" text-anchor="middle">SPI0 · SPI1</text>
+<text x="526.0" y="607.0" font-size="10.5" font-weight="normal" fill="#57606a" text-anchor="middle">PC0–PC3 · PG9–PG12 (spidev, unused)</text>
+<rect x="414" y="635.0" width="224" height="46" rx="6" fill="#ffffff" stroke="#3b6db3" stroke-width="1.4"/>
+<text x="526.0" y="655.0" font-size="12" font-weight="600" fill="#1f2328" text-anchor="middle">SPI2</text>
+<text x="526.0" y="669.0" font-size="10.5" font-weight="normal" fill="#57606a" text-anchor="middle">PE0–PE3 → /dev/spidev2.0</text>
+<rect x="414" y="759.0" width="224" height="46" rx="6" fill="#ffffff" stroke="#3b6db3" stroke-width="1.4"/>
+<text x="526.0" y="779.0" font-size="12" font-weight="600" fill="#1f2328" text-anchor="middle">GPIO (LEDs)</text>
+<text x="526.0" y="793.0" font-size="10.5" font-weight="normal" fill="#57606a" text-anchor="middle">PD2 · PD3 · PD12 · PD13</text>
+<rect x="662" y="387.0" width="224" height="46" rx="6" fill="#ffffff" stroke="#3b6db3" stroke-width="1.4"/>
+<text x="774.0" y="407.0" font-size="12" font-weight="600" fill="#1f2328" text-anchor="middle">USB OTG (MUSB)</text>
+<text x="774.0" y="421.0" font-size="10.5" font-weight="normal" fill="#57606a" text-anchor="middle">ID PG2 · VBUS det PG1 · en PD15</text>
+<rect x="662" y="449.0" width="224" height="46" rx="6" fill="#ffffff" stroke="#3b6db3" stroke-width="1.4"/>
+<text x="774.0" y="469.0" font-size="12" font-weight="600" fill="#1f2328" text-anchor="middle">USB host (EHCI/OHCI)</text>
+<text x="774.0" y="483.0" font-size="10.5" font-weight="normal" fill="#57606a" text-anchor="middle">VBUS enable PD26</text>
+<rect x="662" y="511.0" width="224" height="46" rx="6" fill="#ffffff" stroke="#3b6db3" stroke-width="1.4"/>
+<text x="774.0" y="531.0" font-size="12" font-weight="600" fill="#1f2328" text-anchor="middle">MMC0</text>
+<text x="774.0" y="545.0" font-size="10.5" font-weight="normal" fill="#57606a" text-anchor="middle">PF0–PF5 · card detect PG0</text>
+<rect x="662" y="573.0" width="224" height="46" rx="6" fill="#ffffff" stroke="#3b6db3" stroke-width="1.4"/>
+<text x="774.0" y="593.0" font-size="12" font-weight="600" fill="#1f2328" text-anchor="middle">MMC2 (4-bit)</text>
+<text x="774.0" y="607.0" font-size="10.5" font-weight="normal" fill="#57606a" text-anchor="middle">PC6–PC11 · card detect PC12</text>
+<rect x="662" y="635.0" width="224" height="46" rx="6" fill="#ffffff" stroke="#3b6db3" stroke-width="1.4"/>
+<text x="774.0" y="655.0" font-size="12" font-weight="600" fill="#1f2328" text-anchor="middle">UART1</text>
+<text x="774.0" y="669.0" font-size="10.5" font-weight="normal" fill="#57606a" text-anchor="middle">PG3 TX / PG4 RX → ttyS0</text>
+<rect x="662" y="697.0" width="224" height="46" rx="6" fill="#ffffff" stroke="#3b6db3" stroke-width="1.4"/>
+<text x="774.0" y="717.0" font-size="12" font-weight="600" fill="#1f2328" text-anchor="middle">Audio codec</text>
+<text x="774.0" y="731.0" font-size="10.5" font-weight="normal" fill="#57606a" text-anchor="middle">internal DAC / ADC</text>
+<rect x="662" y="759.0" width="224" height="46" rx="6" fill="#ffffff" stroke="#3b6db3" stroke-width="1.4"/>
+<text x="774.0" y="779.0" font-size="12" font-weight="600" fill="#1f2328" text-anchor="middle">Thermal sensor</text>
+<text x="774.0" y="793.0" font-size="10.5" font-weight="normal" fill="#57606a" text-anchor="middle">trip 85 °C · critical 100 °C</text>
+<line x1="340" y1="410" x2="414" y2="410" stroke="#424a53" stroke-width="1.6"/>
+<polyline points="370,410 370,243 420,243" fill="none" stroke="#424a53" stroke-width="1.4"/>
+<circle cx="370" cy="410" r="3" fill="#424a53"/>
+<text x="376" y="404" font-size="10" font-weight="600" fill="#57606a" text-anchor="start">I2C0</text>
+<line x1="340" y1="534" x2="414" y2="534" stroke="#424a53" stroke-width="1.4" stroke-dasharray="5 4"/>
+<text x="377" y="528" font-size="11" font-weight="700" fill="#57606a" text-anchor="middle">?</text>
+<text x="377" y="548" font-size="9" font-weight="normal" fill="#57606a" text-anchor="middle">not traced</text>
+<line x1="340" y1="658" x2="414" y2="658" stroke="#424a53" stroke-width="1.6"/>
+<text x="377" y="652" font-size="10" font-weight="600" fill="#57606a" text-anchor="middle">SPI2</text>
+<line x1="340" y1="782" x2="414" y2="782" stroke="#424a53" stroke-width="1.4"/>
+<rect x="940" y="387.0" width="170" height="46" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<text x="1025.0" y="407.0" font-size="12" font-weight="600" fill="#1f2328" text-anchor="middle">USB OTG port</text>
+<text x="1025.0" y="421.0" font-size="10.5" font-weight="normal" fill="#57606a" text-anchor="middle">device mode in this OS</text>
+<line x1="886" y1="410" x2="940" y2="410" stroke="#424a53" stroke-width="1.6"/>
+<rect x="940" y="449.0" width="170" height="46" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<text x="1025.0" y="469.0" font-size="12" font-weight="600" fill="#1f2328" text-anchor="middle">USB host port</text>
+<text x="1025.0" y="483.0" font-size="10.5" font-weight="normal" fill="#57606a" text-anchor="middle">5 V VBUS to dongle</text>
+<line x1="886" y1="472" x2="940" y2="472" stroke="#424a53" stroke-width="1.6"/>
+<rect x="940" y="506.0" width="170" height="56" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<text x="1025.0" y="524.0" font-size="12" font-weight="600" fill="#1f2328" text-anchor="middle">SD0_OS microSD</text>
+<text x="1025.0" y="538.0" font-size="10.5" font-weight="normal" fill="#57606a" text-anchor="middle">boot ROM → SPL + U-Boot</text>
+<text x="1025.0" y="552.0" font-size="10.5" font-weight="normal" fill="#57606a" text-anchor="middle">→ Linux (this OS)</text>
+<line x1="886" y1="534" x2="940" y2="534" stroke="#424a53" stroke-width="1.6"/>
+<rect x="940" y="573.0" width="170" height="46" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<text x="1025.0" y="593.0" font-size="12" font-weight="600" fill="#1f2328" text-anchor="middle">SD2_DATA microSD</text>
+<text x="1025.0" y="607.0" font-size="10.5" font-weight="normal" fill="#57606a" text-anchor="middle">data card (optional)</text>
+<line x1="886" y1="596" x2="940" y2="596" stroke="#424a53" stroke-width="1.6"/>
+<rect x="940" y="635.0" width="170" height="46" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<text x="1025.0" y="655.0" font-size="12" font-weight="600" fill="#1f2328" text-anchor="middle">UART header</text>
+<text x="1025.0" y="669.0" font-size="10.5" font-weight="normal" fill="#57606a" text-anchor="middle">TX / RX / 3V3 · 115200</text>
+<line x1="886" y1="658" x2="940" y2="658" stroke="#424a53" stroke-width="1.6"/>
+<rect x="940" y="697.0" width="170" height="46" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.4"/>
+<text x="1025.0" y="724.0" font-size="12" font-weight="600" fill="#1f2328" text-anchor="middle">Headphone jack</text>
+<line x1="886" y1="720" x2="940" y2="720" stroke="#424a53" stroke-width="1.6"/>
+<rect x="1180" y="382.0" width="236" height="56" rx="6" fill="#ffffff" stroke="#8c959f" stroke-width="1.4" stroke-dasharray="6 4"/>
+<text x="1298.0" y="400.0" font-size="12" font-weight="600" fill="#1f2328" text-anchor="middle">Host computer (off-board)</text>
+<text x="1298.0" y="414.0" font-size="10.5" font-weight="normal" fill="#57606a" text-anchor="middle">CDC-ECM network, board = 10.10.10.10</text>
+<text x="1298.0" y="428.0" font-size="10.5" font-weight="normal" fill="#57606a" text-anchor="middle">CDC-ACM serial /dev/ttyACM0</text>
+<line x1="1110" y1="410" x2="1180" y2="410" stroke="#424a53" stroke-width="1.6"/>
+<rect x="1180" y="444.0" width="236" height="56" rx="6" fill="#ffffff" stroke="#8c959f" stroke-width="1.4" stroke-dasharray="6 4"/>
+<text x="1298.0" y="462.0" font-size="12" font-weight="600" fill="#1f2328" text-anchor="middle">USB dongles (off-board)</text>
+<text x="1298.0" y="476.0" font-size="10.5" font-weight="normal" fill="#57606a" text-anchor="middle">RTL-SDR (e.g. L-band, Inmarsat STD-C)</text>
+<text x="1298.0" y="490.0" font-size="10.5" font-weight="normal" fill="#57606a" text-anchor="middle">Wi-Fi client adapters</text>
+<line x1="1110" y1="472" x2="1180" y2="472" stroke="#424a53" stroke-width="1.6"/>
+<rect x="40" y="876" width="28" height="18" rx="3" fill="#ffffff" stroke="#5f8a55" stroke-width="1.4"/>
+<text x="76" y="890" font-size="11" font-weight="normal" fill="#57606a" text-anchor="start">on the board</text>
+<rect x="180" y="876" width="28" height="18" rx="3" fill="#ffffff" stroke="#8c959f" stroke-width="1.4" stroke-dasharray="6 4"/>
+<text x="216" y="890" font-size="11" font-weight="normal" fill="#57606a" text-anchor="start">off-board / external</text>
+<line x1="370" y1="885" x2="400" y2="885" stroke="#cf5f27" stroke-width="2.2"/>
+<text x="408" y="890" font-size="11" font-weight="normal" fill="#57606a" text-anchor="start">power</text>
+<line x1="470" y1="885" x2="500" y2="885" stroke="#424a53" stroke-width="1.4" stroke-dasharray="5 4"/>
+<text x="508" y="890" font-size="11" font-weight="normal" fill="#57606a" text-anchor="start">connection not confirmed</text>
+<text x="690" y="890" font-size="11" font-weight="normal" fill="#57606a" text-anchor="start" font-style="italic">* inferred from software behaviour, not confirmed against a schematic</text>
+<text x="40" y="918" font-size="11" font-weight="normal" fill="#57606a" text-anchor="start">Source: docs/hardware.md (stock DTB sun5i-a13-dreamcatcher.dtb, boot.scr, init scripts, tuner.bin). Wi-Fi is not on the board; it needs a USB dongle.</text>
+</svg>

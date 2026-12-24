@@ -14,6 +14,15 @@ firmware. All Othernet services are removed and nothing phones home.
 See [docs/hardware.md](docs/hardware.md), [docs/stock-image-audit.md](docs/stock-image-audit.md),
 [docs/roadmap.md](docs/roadmap.md) and [docs/secrets.md](docs/secrets.md).
 
+## Hardware
+
+![Dreamcatcher v3.05 hardware architecture](docs/hardware-architecture.svg)
+
+An Allwinner A13 with 256 MB DDR3 and an AXP209 PMIC. The RF front end is an
+LNB bias-tee, a mixer and a LoRa-only transceiver: there is **no general-purpose
+SDR on the board**, so SDR work uses a USB RTL-SDR on the host port. Details
+and pin assignments are in [docs/hardware.md](docs/hardware.md).
+
 ## Layout
 
 ```

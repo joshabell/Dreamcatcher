@@ -7,6 +7,8 @@ confirmed against a schematic. No schematic for this revision is public; the
 `Othernet-Project/Dreamcatcher` GitHub repo covers the later ESP32 "2301"/DC4
 board, not this one.
 
+![Dreamcatcher v3.05 hardware architecture](hardware-architecture.svg)
+
 ## Core
 
 | Item | Detail |
