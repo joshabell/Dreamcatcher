@@ -1,0 +1,9 @@
+#!/bin/sh
+# Safety default: switch the LNB bias-tee OFF at boot. The on-board LNB
+# controller can only output 13-19.8 V, which can damage a 5 V active
+# L-band antenna. Turn it on deliberately with `lnbctl on <volts>`.
+case "$1" in
+	start) printf "LNB bias-tee: "; /usr/sbin/lnbctl off >/dev/null 2>&1 && echo "OFF" || echo "controller not found" ;;
+	stop) /usr/sbin/lnbctl off >/dev/null 2>&1; true ;;
+	*) echo "Usage: $0 {start|stop}"; exit 1 ;;
+esac

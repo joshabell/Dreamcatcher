@@ -1,0 +1,31 @@
+#!/bin/sh
+# Mount persistent storage on /data. On first boot, grow partition 3 to fill
+# the card (needs one automatic reboot), then grow the filesystem online.
+DISK=/dev/mmcblk0
+DEV=${DISK}p3
+
+start() {
+	printf "Mounting /data: "
+	if ! mount -t ext4 -o noatime,nosuid,nodev "$DEV" /data 2>/dev/null; then
+		e2fsck -p "$DEV" >/dev/null 2>&1
+		mount -t ext4 -o noatime,nosuid,nodev "$DEV" /data || { echo "FAILED"; return 1; }
+	fi
+	echo "OK"
+
+	if [ ! -e /data/.partition-grown ]; then
+		echo "First boot: growing data partition to fill the card, then rebooting"
+		echo ",+" | sfdisk --no-reread -q -N 3 "$DISK" && touch /data/.partition-grown
+		sync; umount /data; reboot -f
+	elif [ ! -e /data/.fs-grown ]; then
+		resize2fs "$DEV" >/dev/null 2>&1 && touch /data/.fs-grown
+	fi
+
+	install -d -m 0700 /data/ssh
+	install -d -m 0755 /data/etc /data/var/lib/seedrng /data/recordings /data/log
+}
+
+case "$1" in
+	start) start ;;
+	stop) sync; umount /data 2>/dev/null; true ;;
+	*) echo "Usage: $0 {start|stop}"; exit 1 ;;
+esac

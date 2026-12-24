@@ -1,0 +1,3 @@
+# Persist logs on /data (created by S01data) so boot problems leave evidence.
+# 512 KiB per file, 2 rotated copies.
+SYSLOGD_ARGS="-O /data/log/messages -s 512 -b 2"

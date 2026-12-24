@@ -1,0 +1,20 @@
+# Key-only SSH. Add keys at build time (secrets/authorized_keys) or at
+# runtime in /data/ssh/authorized_keys.
+AddressFamily inet
+HostKey /data/ssh/ssh_host_ed25519_key
+PermitRootLogin prohibit-password
+PubkeyAuthentication yes
+AuthorizedKeysFile .ssh/authorized_keys /data/ssh/authorized_keys
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PermitEmptyPasswords no
+AllowAgentForwarding no
+AllowTcpForwarding local
+X11Forwarding no
+PermitTunnel no
+ClientAliveInterval 60
+ClientAliveCountMax 3
+LoginGraceTime 30
+MaxAuthTries 3
+LogLevel VERBOSE
+Subsystem sftp internal-sftp

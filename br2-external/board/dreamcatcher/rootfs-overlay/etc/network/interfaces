@@ -1,0 +1,16 @@
+auto lo
+iface lo inet loopback
+
+# USB link to the host computer (CDC-ECM gadget). The device serves DHCP on
+# this link but does NOT hand out a default route or DNS, so the host never
+# routes its traffic through the Dreamcatcher.
+auto usb0
+iface usb0 inet static
+	address 10.10.10.10
+	netmask 255.255.255.0
+
+# Optional USB Wi-Fi client, brought up by S41wifi if
+# /data/etc/wpa_supplicant.conf exists.
+iface wlan0 inet dhcp
+	pre-up wpa_supplicant -B -D nl80211 -i wlan0 -c /data/etc/wpa_supplicant.conf -P /run/wpa_supplicant.wlan0.pid
+	post-down kill $(cat /run/wpa_supplicant.wlan0.pid) 2>/dev/null || true

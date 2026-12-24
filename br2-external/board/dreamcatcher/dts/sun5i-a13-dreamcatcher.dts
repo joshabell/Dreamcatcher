@@ -1,0 +1,249 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+/*
+ * Othernet Dreamcatcher v3.05 (Allwinner A13) — mainline device tree.
+ *
+ * Rewritten for mainline Linux from the board's stock Skylark 5.8 DTB
+ * (sun5i-a13-dreamcatcher.dtb, kernel 4.10). Every pin and GPIO below was
+ * taken from that DTB; see docs/hardware.md for the full map.
+ *
+ * Intentionally NOT described here (left to user space or omitted):
+ *  - The AXP209 regulators: the stock DT declared only the PMIC node, with
+ *    no regulator constraints. Declaring regulators without knowing the
+ *    board's real rail voltages risks the kernel switching off a rail
+ *    (e.g. the CPU core) at late init, so we copy the stock behaviour.
+ *  - The RF front end (LoRa radio on SPI2, LNB power controller at
+ *    I2C0 0x60). They are exposed raw via spidev/i2c-dev.
+ *  - Display/LCD (not populated on this board).
+ */
+
+/dts-v1/;
+#include <arm/allwinner/sun5i-a13.dtsi>
+#include <dt-bindings/gpio/gpio.h>
+
+/ {
+	model = "Othernet Dreamcatcher v3.05";
+	compatible = "othernet,a13-dreamcatcher", "allwinner,sun5i-a13";
+
+	aliases {
+		serial0 = &uart1;
+		/* Keep block-device numbering stable: SD0_OS = mmcblk0, SD2_DATA = mmcblk1 */
+		mmc0 = &mmc0;
+		mmc1 = &mmc2;
+	};
+
+	chosen {
+		stdout-path = "serial0:115200n8";
+	};
+
+	leds {
+		compatible = "gpio-leds";
+		pinctrl-names = "default";
+		pinctrl-0 = <&dc_led_pins>;
+
+		led-heartbeat {
+			label = "dreamcatcher:heartbeat";
+			gpios = <&pio 3 12 GPIO_ACTIVE_HIGH>;	/* PD12 */
+			linux,default-trigger = "heartbeat";
+		};
+
+		led-storage {
+			label = "dreamcatcher:storage";
+			gpios = <&pio 3 13 GPIO_ACTIVE_HIGH>;	/* PD13 */
+			linux,default-trigger = "mmc0";
+		};
+
+		led-ext-storage {
+			label = "dreamcatcher:ext-storage";
+			gpios = <&pio 3 2 GPIO_ACTIVE_HIGH>;	/* PD2 */
+			linux,default-trigger = "mmc1";
+		};
+
+		led-audio {
+			label = "dreamcatcher:audio";
+			gpios = <&pio 3 3 GPIO_ACTIVE_HIGH>;	/* PD3 */
+		};
+	};
+
+	reg_vcc3v3: vcc3v3 {
+		compatible = "regulator-fixed";
+		regulator-name = "vcc3v3";
+		regulator-min-microvolt = <3300000>;
+		regulator-max-microvolt = <3300000>;
+	};
+
+	reg_usb0_vbus: usb0-vbus {
+		compatible = "regulator-fixed";
+		regulator-name = "usb0-vbus";
+		regulator-min-microvolt = <5000000>;
+		regulator-max-microvolt = <5000000>;
+		gpio = <&pio 3 15 GPIO_ACTIVE_HIGH>;	/* PD15 */
+		enable-active-high;
+	};
+
+	reg_usb1_vbus: usb1-vbus {
+		compatible = "regulator-fixed";
+		regulator-name = "usb1-vbus";
+		regulator-min-microvolt = <5000000>;
+		regulator-max-microvolt = <5000000>;
+		gpio = <&pio 3 26 GPIO_ACTIVE_HIGH>;	/* PD26 */
+		enable-active-high;
+		regulator-boot-on;
+	};
+};
+
+&pio {
+	dc_led_pins: dc-led-pins {
+		pins = "PD2", "PD3", "PD12", "PD13";
+		function = "gpio_out";
+		drive-strength = <20>;
+	};
+
+	dc_spi0_pins: dc-spi0-pins {
+		pins = "PC0", "PC1", "PC2";
+		function = "spi0";
+	};
+
+	dc_spi0_cs0_pin: dc-spi0-cs0-pin {
+		pins = "PC3";
+		function = "spi0";
+	};
+
+	dc_spi1_pins: dc-spi1-pins {
+		pins = "PG10", "PG11", "PG12";
+		function = "spi1";
+	};
+
+	dc_spi1_cs0_pin: dc-spi1-cs0-pin {
+		pins = "PG9";
+		function = "spi1";
+	};
+};
+
+/* Debug UART on the TX/RX header (PG3/PG4), 115200 8N1 */
+&uart1 {
+	pinctrl-names = "default";
+	pinctrl-0 = <&uart1_pg_pins>;
+	status = "okay";
+};
+
+/* SD0_OS slot — boot card */
+&mmc0 {
+	vmmc-supply = <&reg_vcc3v3>;
+	bus-width = <4>;
+	cd-gpios = <&pio 6 0 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;	/* PG0 */
+	status = "okay";
+};
+
+/* SD2_DATA slot — optional data card */
+&mmc2 {
+	pinctrl-names = "default";
+	pinctrl-0 = <&mmc2_4bit_pc_pins>;
+	vmmc-supply = <&reg_vcc3v3>;
+	bus-width = <4>;
+	cd-gpios = <&pio 2 12 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;	/* PC12 */
+	status = "okay";
+};
+
+&i2c0 {
+	status = "okay";
+
+	/* AXP209 PMIC. Regulators deliberately not declared (see header). */
+	axp209: pmic@34 {
+		compatible = "x-powers,axp209";
+		reg = <0x34>;
+		interrupts = <0>;
+		interrupt-controller;
+		#interrupt-cells = <1>;
+	};
+
+	/*
+	 * 0x60: LNB bias-tee controller (TI TPS6523x family, inferred from the
+	 * stock register usage). Driven from user space by /usr/sbin/lnbctl.
+	 */
+};
+
+&i2c1 {
+	status = "okay";
+};
+
+&i2c2 {
+	status = "okay";
+};
+
+/* SPI buses: all three were exposed as spidev in the stock image. */
+&spi0 {
+	pinctrl-names = "default";
+	pinctrl-0 = <&dc_spi0_pins>, <&dc_spi0_cs0_pin>;
+	status = "okay";
+
+	spidev@0 {
+		compatible = "rohm,dh2228fv";	/* generic spidev binding */
+		reg = <0>;
+		spi-max-frequency = <10000000>;
+	};
+};
+
+&spi1 {
+	pinctrl-names = "default";
+	pinctrl-0 = <&dc_spi1_pins>, <&dc_spi1_cs0_pin>;
+	status = "okay";
+
+	spidev@0 {
+		compatible = "rohm,dh2228fv";
+		reg = <0>;
+		spi-max-frequency = <10000000>;
+	};
+};
+
+/* SPI2 (PE0-PE3): the on-board LoRa radio used by the stock tuner */
+&spi2 {
+	pinctrl-names = "default";
+	pinctrl-0 = <&spi2_pe_pins>, <&spi2_cs0_pe_pin>;
+	status = "okay";
+
+	spidev@0 {
+		compatible = "rohm,dh2228fv";
+		reg = <0>;
+		spi-max-frequency = <10000000>;
+	};
+};
+
+&codec {
+	status = "okay";
+};
+
+/*
+ * USB OTG port: fixed to device mode (CDC Ethernet + serial gadget to a
+ * laptop). "otg" relies on the PG2 ID pin reading high; on mainline it read
+ * as host and the gadget never enumerated. Dongles go on the EHCI host port.
+ */
+/*
+ * The MUSB controller claims SRAM block D; sun5i.dtsi ships it disabled and
+ * every upstream A13 board re-enables it. Without this musb probe fails with
+ * -EBUSY and the OTG port is dead.
+ */
+&otg_sram {
+	status = "okay";
+};
+
+&usb_otg {
+	dr_mode = "peripheral";
+	status = "okay";
+};
+
+&usbphy {
+	usb0_id_det-gpios = <&pio 6 2 (GPIO_ACTIVE_HIGH | GPIO_PULL_UP)>;	/* PG2 */
+	usb0_vbus_det-gpios = <&pio 6 1 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>;	/* PG1 */
+	usb0_vbus-supply = <&reg_usb0_vbus>;
+	usb1_vbus-supply = <&reg_usb1_vbus>;
+	status = "okay";
+};
+
+/* USB host port (EHCI/OHCI) — RTL-SDR dongle, Wi-Fi dongle, etc. */
+&ehci0 {
+	status = "okay";
+};
+
+&ohci0 {
+	status = "okay";
+};

@@ -1,0 +1,13 @@
+#!/bin/sh
+# OpenSSH, key-only. Host keys live on /data so they survive rootfs updates.
+KEY=/data/ssh/ssh_host_ed25519_key
+case "$1" in
+	start)
+		install -d -m 0700 /data/ssh
+		[ -f "$KEY" ] || ssh-keygen -q -t ed25519 -N "" -f "$KEY"
+		printf "Starting sshd: "
+		/usr/sbin/sshd && echo "OK" || echo "FAILED" ;;
+	stop) printf "Stopping sshd: "; killall sshd 2>/dev/null; echo "OK" ;;
+	restart) "$0" stop; "$0" start ;;
+	*) echo "Usage: $0 {start|stop|restart}"; exit 1 ;;
+esac

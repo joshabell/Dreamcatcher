@@ -1,0 +1,51 @@
+#!/bin/sh
+# USB gadget on the OTG port: CDC-ECM Ethernet (usb0) + CDC-ACM serial (ttyGS0).
+# MAC addresses and serial number are derived from the A13's unique chip ID,
+# so they stay the same across reboots and reflashes.
+G=/sys/kernel/config/usb_gadget/dc
+
+chip_id() {
+	cat /sys/bus/nvmem/devices/sunxi-sid*/nvmem 2>/dev/null | md5sum | cut -c1-12
+}
+
+start() {
+	printf "USB gadget: "
+	mountpoint -q /sys/kernel/config || mount -t configfs none /sys/kernel/config
+	[ -d "$G" ] && { echo "already configured"; return 0; }
+
+	id=$(chip_id)
+	mac_tail=$(echo "$id" | cut -c3-12 | sed 's/../&:/g; s/:$//')
+
+	mkdir -p "$G" && cd "$G" || return 1
+	echo 0x1d6b > idVendor		# Linux Foundation
+	echo 0x0104 > idProduct		# Multifunction Composite Gadget
+	echo 0x0100 > bcdDevice
+	echo 0x0200 > bcdUSB
+	mkdir -p strings/0x409
+	echo "$id" > strings/0x409/serialnumber
+	echo "Dreamcatcher" > strings/0x409/manufacturer
+	echo "Dreamcatcher community OS" > strings/0x409/product
+
+	mkdir -p functions/ecm.usb0 functions/acm.GS0
+	echo "02:${mac_tail}" > functions/ecm.usb0/dev_addr
+	echo "06:${mac_tail}" > functions/ecm.usb0/host_addr
+
+	mkdir -p configs/c.1/strings/0x409
+	echo "ECM + ACM" > configs/c.1/strings/0x409/configuration
+	echo 250 > configs/c.1/MaxPower
+	ln -s functions/ecm.usb0 configs/c.1/
+	ln -s functions/acm.GS0 configs/c.1/
+
+	ls /sys/class/udc | head -n1 > UDC && echo "OK" || echo "FAILED (no UDC)"
+}
+
+stop() {
+	[ -d "$G" ] || return 0
+	echo "" > "$G/UDC" 2>/dev/null
+}
+
+case "$1" in
+	start) start ;;
+	stop) stop ;;
+	*) echo "Usage: $0 {start|stop}"; exit 1 ;;
+esac

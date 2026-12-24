@@ -1,0 +1,14 @@
+#!/bin/sh
+# rtl_tcp IQ server for a USB RTL-SDR dongle. Off unless enabled with:
+#   touch /data/etc/rtl_tcp.enable
+# Listens on the USB link only (10.10.10.10:1234); runs as unprivileged 'sdr'.
+PID=/run/rtl_tcp.pid
+case "$1" in
+	start)
+		[ -f /data/etc/rtl_tcp.enable ] || exit 0
+		printf "Starting rtl_tcp: "
+		start-stop-daemon -S -b -m -p "$PID" -c sdr -x /usr/bin/rtl_tcp -- -a 10.10.10.10 -p 1234 && echo "OK" || echo "FAILED" ;;
+	stop) start-stop-daemon -K -q -p "$PID"; rm -f "$PID"; true ;;
+	restart) "$0" stop; sleep 1; "$0" start ;;
+	*) echo "Usage: $0 {start|stop|restart}"; exit 1 ;;
+esac

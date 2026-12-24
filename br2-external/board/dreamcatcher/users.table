@@ -1,0 +1,2 @@
+# username uid group gid password home shell groups comment
+sdr -1 sdr -1 * - /bin/false plugdev SDR services (rtl_tcp)
