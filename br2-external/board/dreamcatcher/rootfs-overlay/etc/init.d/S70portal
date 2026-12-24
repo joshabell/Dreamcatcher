@@ -1,0 +1,22 @@
+#!/bin/sh
+# Radio web portal (dcportal), restarted automatically if it exits.
+. /etc/default/portal
+[ -f /data/etc/portal.conf ] && . /data/etc/portal.conf
+PIDFILE=/run/dcportal-supervise.pid
+
+case "$1" in
+	start)
+		[ "$PORTAL_ENABLED" = 1 ] || exit 0
+		printf "Radio portal: "
+		start-stop-daemon -S -b -m -p $PIDFILE -x /usr/libexec/dcportal-supervise && echo "OK" || echo "FAILED"
+		;;
+	stop)
+		printf "Radio portal: "
+		start-stop-daemon -K -q -p $PIDFILE
+		rm -f $PIDFILE
+		killall dcportal 2>/dev/null
+		echo "stopped"
+		;;
+	restart) $0 stop; sleep 1; $0 start ;;
+	*) echo "Usage: $0 {start|stop|restart}"; exit 1 ;;
+esac

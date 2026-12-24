@@ -1,1 +1,2 @@
-# No custom packages yet. Add them under package/ and source them here.
+# Custom packages live under package/ and are sourced here.
+source "$BR2_EXTERNAL_DREAMCATCHER_PATH/package/dcportal/Config.in"

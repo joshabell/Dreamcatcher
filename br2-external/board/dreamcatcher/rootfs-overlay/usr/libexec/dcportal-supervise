@@ -1,0 +1,10 @@
+#!/bin/sh
+# Keep dcportal running; back off if it keeps failing.
+trap 'kill $child 2>/dev/null; exit 0' TERM INT
+while :; do
+	/usr/bin/dcportal &
+	child=$!
+	wait $child
+	logger -t dcportal "exited ($?), restarting in 5 s"
+	sleep 5
+done

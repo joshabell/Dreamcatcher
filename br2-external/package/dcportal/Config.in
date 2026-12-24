@@ -1,0 +1,7 @@
+config BR2_PACKAGE_DCPORTAL
+	bool "dcportal"
+	depends on BR2_PACKAGE_HOST_GO_TARGET_ARCH_SUPPORTS
+	help
+	  Captive web portal for experimenting with the Dreamcatcher's
+	  SX1280 radio, RFFC5072 mixer and LNB bias-tee. Source: portal/
+	  in this repository.

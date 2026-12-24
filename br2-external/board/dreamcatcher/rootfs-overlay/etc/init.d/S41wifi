@@ -1,12 +1,109 @@
 #!/bin/sh
-# Optional Wi-Fi client. Only started if /data/etc/wpa_supplicant.conf exists
-# and a supported USB Wi-Fi dongle is present.
-CONF=/data/etc/wpa_supplicant.conf
+# Wi-Fi on a USB dongle (wlan0), one of two modes:
+#  - client:       /data/etc/wpa_supplicant.conf exists -> join that network
+#  - access point: otherwise, if PORTAL_ENABLED=1 -> hostapd + captive portal
+# Settings: /etc/default/portal, overridden by /data/etc/portal.conf.
+. /etc/default/portal
+[ -f /data/etc/portal.conf ] && . /data/etc/portal.conf
+
+CLIENT_CONF=/data/etc/wpa_supplicant.conf
+AP_IP=10.42.0.1
+HOSTAPD_CONF=/run/hostapd.conf
+
+wait_wlan() {
+	for i in 1 2 3 4 5; do [ -d /sys/class/net/wlan0 ] && return 0; sleep 1; done
+	return 1
+}
+
+chip_id() {
+	cat /sys/bus/nvmem/devices/sunxi-sid*/nvmem 2>/dev/null | md5sum | cut -c1-4 | tr a-f A-F
+}
+
+start_client() {
+	printf "Wi-Fi client: "
+	nft add rule ip filter input iifname wlan0 tcp dport '{ 22, 80 }' accept 2>/dev/null
+	ifup wlan0 && echo "OK" || echo "FAILED"
+}
+
+start_ap() {
+	ssid=${WIFI_SSID:-Dreamcatcher-$(chip_id)}
+	printf "Wi-Fi access point \"%s\": " "$ssid"
+	(
+		umask 077
+		cat > $HOSTAPD_CONF <<EOC
+interface=wlan0
+driver=nl80211
+ctrl_interface=/run/hostapd
+ssid=$ssid
+country_code=${WIFI_COUNTRY:-US}
+ieee80211d=1
+hw_mode=g
+channel=${WIFI_CHANNEL:-6}
+ieee80211n=1
+wmm_enabled=1
+auth_algs=1
+ignore_broadcast_ssid=0
+max_num_sta=8
+EOC
+		if [ ${#WIFI_PASSPHRASE} -ge 8 ]; then
+			cat >> $HOSTAPD_CONF <<EOC
+wpa=2
+wpa_key_mgmt=WPA-PSK
+rsn_pairwise=CCMP
+wpa_passphrase=$WIFI_PASSPHRASE
+EOC
+		fi
+	)
+	ip addr flush dev wlan0
+	ip addr add $AP_IP/24 dev wlan0
+	if ! hostapd -B -P /run/hostapd.pid $HOSTAPD_CONF >/dev/null; then
+		echo "FAILED (hostapd)"; return 1
+	fi
+	# DHCP + DNS for the access point (dnsmasq reads /run/dnsmasq.d).
+	mkdir -p /run/dnsmasq.d
+	echo "port=53" > /run/dnsmasq.d/00-dns.conf
+	cat > /run/dnsmasq.d/ap.conf <<EOC
+interface=wlan0
+no-resolv
+dhcp-range=set:ap,10.42.0.50,10.42.0.150,255.255.255.0,2h
+dhcp-option=tag:ap,option:router,$AP_IP
+dhcp-option=tag:ap,option:dns-server,$AP_IP
+dhcp-option-force=tag:ap,114,"http://$AP_IP/api/captive"
+# Every name resolves to the portal: phones then open the login page.
+address=/#/$AP_IP
+EOC
+	# Never let a bad access-point section take down DHCP on the USB link.
+	if ! dnsmasq --test >/dev/null 2>&1; then
+		logger -p daemon.err -t S41wifi "dnsmasq rejected the access-point config; AP DHCP/DNS disabled"
+		rm -f /run/dnsmasq.d/ap.conf; echo "port=0" > /run/dnsmasq.d/00-dns.conf
+	fi
+	nft add rule ip filter input iifname wlan0 udp dport '{ 53, 67 }' accept
+	nft add rule ip filter input iifname wlan0 tcp dport '{ 53, 80 }' accept
+	echo "OK"
+}
+
 case "$1" in
 	start)
-		[ -f "$CONF" ] || exit 0
-		[ -d /sys/class/net/wlan0 ] || { sleep 3; [ -d /sys/class/net/wlan0 ] || exit 0; }
-		printf "Wi-Fi client: "; ifup wlan0 && echo "OK" || echo "FAILED" ;;
-	stop) ifdown wlan0 2>/dev/null; true ;;
-	*) echo "Usage: $0 {start|stop}"; exit 1 ;;
+		mkdir -p /run/dnsmasq.d
+		echo "port=0" > /run/dnsmasq.d/00-dns.conf
+		wait_wlan || exit 0
+		if [ -f "$CLIENT_CONF" ]; then
+			start_client
+		elif [ "$PORTAL_ENABLED" = 1 ]; then
+			start_ap
+		fi
+		;;
+	stop)
+		ifdown wlan0 2>/dev/null
+		[ -f /run/hostapd.pid ] && kill "$(cat /run/hostapd.pid)" 2>/dev/null
+		rm -f /run/hostapd.pid /run/dnsmasq.d/ap.conf
+		mkdir -p /run/dnsmasq.d; echo "port=0" > /run/dnsmasq.d/00-dns.conf
+		ip addr flush dev wlan0 2>/dev/null
+		true
+		;;
+	restart)
+		$0 stop; sleep 1; $0 start
+		[ -x /etc/init.d/S80dnsmasq ] && /etc/init.d/S80dnsmasq restart
+		;;
+	*) echo "Usage: $0 {start|stop|restart}"; exit 1 ;;
 esac

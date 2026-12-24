@@ -1,0 +1,24 @@
+# Defaults for the Wi-Fi access point and radio portal.
+# Do not edit here (the root filesystem is read-only): copy the lines you
+# want to change into /data/etc/portal.conf, then run
+#   /etc/init.d/S41wifi restart && /etc/init.d/S70portal restart
+
+# 1 = run the access point + captive portal when no Wi-Fi client config
+# (/data/etc/wpa_supplicant.conf) exists. 0 = never start the access point.
+PORTAL_ENABLED=1
+
+# PIN for the web page (digits recommended; up to 16 characters).
+PORTAL_PIN=0000
+
+# Access point. An empty SSID becomes "Dreamcatcher-XXXX" (from the chip ID).
+WIFI_SSID=
+WIFI_CHANNEL=6
+WIFI_COUNTRY=US
+# Empty = open network (captive portal). 8-63 characters = WPA2-PSK.
+WIFI_PASSPHRASE=
+
+# Radio transmit is OFF unless you set this to 1. The board is not certified
+# as a transmitter: use a dummy load or cable, or an amateur licence.
+RADIO_TX_ENABLED=0
+# Highest transmit power the portal allows (-18..13 dBm).
+RADIO_TX_MAX_DBM=0

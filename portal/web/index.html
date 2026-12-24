@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Dreamcatcher radio</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+
+<section id="login" class="login" hidden>
+  <div class="login-card">
+    <h1>Dreamcatcher radio</h1>
+    <p class="muted">Enter the access PIN.</p>
+    <form id="login-form" autocomplete="off">
+      <input id="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="16"
+             aria-label="PIN" placeholder="PIN" required>
+      <button type="submit" class="primary">Unlock</button>
+    </form>
+    <p id="login-msg" class="msg" role="alert"></p>
+  </div>
+</section>
+
+<div id="app" hidden>
+  <header class="topbar">
+    <span class="brand">Dreamcatcher</span>
+    <span id="state-pill" class="pill">idle</span>
+    <button id="stop-btn" class="ghost small" title="Stop the radio">Stop</button>
+  </header>
+
+  <main>
+    <!-- STATUS -->
+    <section class="tab" id="tab-status">
+      <h2>Status</h2>
+      <div class="cards" id="status-cards"></div>
+      <div class="card note">
+        <h3>About this radio</h3>
+        <p>A Semtech SX1280 (2.4 GHz LoRa) behind a Qorvo RFFC5072 mixer. Signals on the
+        <b>LNB connector</b> are mixed to 2451 MHz for the SX1280. It decodes LoRa packets and
+        measures signal power. It is <b>not</b> a software-defined radio.</p>
+        <p class="muted">This board has one RF connector. Whether "direct" (mixer bypass) mode reaches it
+        is not yet known, so treat direct-mode results as experiments.</p>
+      </div>
+      <button id="logout-btn" class="ghost">Log out</button>
+    </section>
+
+    <!-- DISH -->
+    <section class="tab" id="tab-dish" hidden>
+      <h2>Dish pointing</h2>
+      <div class="card">
+        <h3>LNB power</h3>
+        <div class="seg" id="lnb-seg" role="group" aria-label="LNB power">
+          <button data-v="off">Off</button><button data-v="13">13 V</button><button data-v="18">18 V</button>
+        </div>
+        <label class="check"><input type="checkbox" id="lnb-tone"> 22 kHz tone</label>
+        <p id="lnb-status" class="muted small">…</p>
+        <p class="warn small">Only connect an LNB or a DC-blocked cable while power is on (13–19.8 V on the connector).</p>
+      </div>
+      <div class="card">
+        <h3>Signal meter</h3>
+        <div class="row">
+          <label>LNB IF (MHz)<input type="number" id="meter-freq" value="1250" min="950" max="2150" step="1"></label>
+          <button id="meter-start" class="primary">Start</button>
+        </div>
+        <div class="meter">
+          <div class="meter-value"><span id="meter-dbm">--</span><small> dBm</small></div>
+          <div class="bar"><div id="meter-bar"></div><div id="meter-peak" class="peak"></div></div>
+          <div class="row small muted"><span>peak <b id="meter-peakv">--</b> dBm</span>
+            <button id="meter-reset" class="ghost small">Reset peak</button>
+            <label class="check"><input type="checkbox" id="meter-beep"> Tone</label></div>
+          <canvas id="meter-chart" height="90" aria-label="signal history"></canvas>
+        </div>
+        <p class="muted small">Point the dish for the highest reading. With a 10.75 GHz LNB, the IF is the satellite
+        frequency minus 10750 MHz. Each reading covers about 1.6 MHz of bandwidth.</p>
+      </div>
+    </section>
+
+    <!-- SWEEP -->
+    <section class="tab" id="tab-sweep" hidden>
+      <h2>Power sweep</h2>
+      <div class="card">
+        <div class="presets">
+          <button class="ghost small" data-preset="ku">Ku LNB 950–1450</button>
+          <button class="ghost small" data-preset="if">IF 950–2150</button>
+          <button class="ghost small" data-preset="ism">2.4 GHz direct</button>
+        </div>
+        <div class="grid">
+          <label>Mode<select id="sw-mode"><option value="mixed">mixed (LNB connector)</option><option value="direct">direct</option></select></label>
+          <label>Start MHz<input type="number" id="sw-start" value="950"></label>
+          <label>Stop MHz<input type="number" id="sw-stop" value="1450"></label>
+          <label>Step MHz<input type="number" id="sw-step" value="2" step="0.5"></label>
+          <label>Average<input type="number" id="sw-avg" value="4" min="1" max="64"></label>
+          <label class="check"><input type="checkbox" id="sw-cont"> Repeat</label>
+        </div>
+        <button id="sw-run" class="primary">Run sweep</button>
+      </div>
+      <div class="card">
+        <canvas id="sw-chart" height="260" aria-label="power sweep chart"></canvas>
+        <p id="sw-info" class="muted small">Tap the chart to read a value.</p>
+        <p class="muted small">In mixed mode a spike near 1225.5 MHz is internal: there the mixer LO (2451 − IF) is half of 2451 MHz, so its 2nd harmonic lands on the receiver.</p>
+      </div>
+    </section>
+
+    <!-- LORA -->
+    <section class="tab" id="tab-lora" hidden>
+      <h2>LoRa</h2>
+      <div class="card">
+        <div class="grid">
+          <label>Mode<select id="lr-mode"><option value="direct">direct (2.4 GHz)</option><option value="mixed">mixed (LNB connector)</option></select></label>
+          <label>Frequency MHz<input type="number" id="lr-freq" value="2425" step="0.001"></label>
+          <label>Spreading factor<select id="lr-sf"></select></label>
+          <label>Bandwidth<select id="lr-bw"><option value="200">203 kHz</option><option value="400" selected>406 kHz</option><option value="800">812 kHz</option><option value="1600">1625 kHz</option></select></label>
+          <label>Coding rate<select id="lr-cr"><option>4/5</option><option>4/6</option><option>4/7</option><option>4/8</option><option>4/5LI</option><option>4/6LI</option><option>4/8LI</option></select></label>
+          <label>Preamble<input type="number" id="lr-pre" value="8" min="1"></label>
+          <label class="check"><input type="checkbox" id="lr-crc" checked> CRC</label>
+          <label class="check"><input type="checkbox" id="lr-iq"> Invert IQ</label>
+        </div>
+        <button id="lr-rx" class="primary">Start receiving</button>
+        <p class="muted small">Othernet's chat app used SF12 / 406 kHz / 4/5 / inverted IQ.</p>
+      </div>
+      <div class="card">
+        <h3>Packets <span id="lr-count" class="muted small">0</span></h3>
+        <label class="check small"><input type="checkbox" id="lr-hex"> show hex</label>
+        <ul id="lr-list" class="packets"></ul>
+      </div>
+      <div class="card" id="tx-card">
+        <h3>Transmit</h3>
+        <p id="tx-note" class="warn small"></p>
+        <div class="grid">
+          <label class="wide">Message<input type="text" id="tx-text" maxlength="255" placeholder="hello"></label>
+          <label>Power <b id="tx-pwr-v">-10</b> dBm<input type="range" id="tx-pwr" min="-18" max="13" value="-10"></label>
+        </div>
+        <button id="tx-send" class="primary">Send</button>
+      </div>
+    </section>
+
+    <!-- EXPERT -->
+    <section class="tab" id="tab-expert" hidden>
+      <h2>Expert</h2>
+      <div class="card">
+        <h3>SX1280 command</h3>
+        <div class="presets">
+          <button class="ghost small" data-raw="C0||1">GetStatus</button>
+          <button class="ghost small" data-raw="19|01 53 00|2">Firmware</button>
+          <button class="ghost small" data-raw="1F|00|1">RSSI</button>
+          <button class="ghost small" data-raw="15|00|2">IRQ status</button>
+        </div>
+        <div class="grid">
+          <label>Opcode (hex)<input id="raw-op" value="C0"></label>
+          <label class="wide">Params (hex)<input id="raw-params" placeholder="e.g. 01 53"></label>
+          <label>Read bytes<input type="number" id="raw-read" value="1" min="0" max="64"></label>
+        </div>
+        <button id="raw-send" class="primary">Send</button>
+        <pre id="raw-out" class="out"></pre>
+        <p class="muted small">Byte 0 of the response is the status during the opcode. Transmit opcodes follow the transmit policy.</p>
+      </div>
+      <div class="card">
+        <h3>RFFC5072 registers</h3>
+        <button id="mx-read" class="ghost">Read all</button>
+        <div id="mx-table" class="regs"></div>
+        <div class="grid">
+          <label>Register (hex)<input id="mx-reg" placeholder="15"></label>
+          <label>Value (hex)<input id="mx-val" placeholder="c000"></label>
+        </div>
+        <button id="mx-write" class="ghost">Write register</button>
+      </div>
+    </section>
+
+    <details class="log"><summary>Activity log</summary><ol id="log"></ol></details>
+  </main>
+
+  <nav class="tabs" aria-label="Sections">
+    <button data-tab="status" class="active">Status</button>
+    <button data-tab="dish">Dish</button>
+    <button data-tab="sweep">Sweep</button>
+    <button data-tab="lora">LoRa</button>
+    <button data-tab="expert">Expert</button>
+  </nav>
+</div>
+</body>
+</html>

@@ -39,6 +39,8 @@ br2-external/                 Buildroot external tree
     boot.cmd, genimage.cfg           boot script, SD card layout
     post-build.sh, post-image.sh, users.table
     rootfs-overlay/                  init scripts, firewall, sshd, lnbctl …
+  package/dcportal/                  Buildroot package for portal/
+portal/                       radio web portal (Go, stdlib only) + web UI
 docs/                         hardware map, radio, backlog, audit, roadmap
 tools/radio-probe/            read-only SX1280 / RFFC5072 checks (run on the board)
 tools/diagram/                generator for docs/hardware-architecture.svg
@@ -83,5 +85,17 @@ lnbctl status | off | on 13|18 [tone]  # LNB bias-tee (13–19.8 V only!)
 touch /data/etc/rtl_tcp.enable && /etc/init.d/S60rtltcp start
 ```
 
-Optional Wi-Fi client: put a `wpa_supplicant.conf` in `/data/etc/` and plug
-in a supported USB dongle.
+### Radio portal over Wi-Fi
+
+With a USB Wi-Fi dongle that supports AP mode (tested: RTL8188CU), the board
+runs an open access point called `Dreamcatcher-XXXX`. Join it with a phone:
+the captive-portal sheet opens the radio page (or browse to
+http://10.42.0.1/). The default PIN is `0000`. The same page is at
+http://10.10.10.10/ over the USB cable. The page has a dish-pointing meter with
+LNB power control, an IF power sweep, a 2.4 GHz LoRa receiver (transmit is off
+by default), and raw SX1280 / RFFC5072 register access. See
+[docs/portal.md](docs/portal.md) to change the PIN or SSID, add WPA2, or enable
+transmit.
+
+To use Wi-Fi as a client instead, put a `wpa_supplicant.conf` in `/data/etc/`.
+That disables the access point.

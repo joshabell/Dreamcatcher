@@ -34,10 +34,12 @@ $B all                               # after editing rootfs-overlay/ or the post
   - S15 starts the watchdog.
   - S30 sets up the USB gadget via configfs (CDC-ECM `usb0` + ACM `ttyGS0`, MACs derived from the SID).
   - S35 loads the nftables firewall.
-  - S41 starts Wi-Fi, but only if `/data/etc/wpa_supplicant.conf` exists.
+  - S41 starts Wi-Fi on a USB dongle. If `/data/etc/wpa_supplicant.conf` exists it joins that network as a client; otherwise it runs an access point (hostapd, 10.42.0.1). It also writes `/run/dnsmasq.d/` and adds the `wlan0` firewall rules for whichever mode is active.
   - S50 starts sshd.
   - S60 starts rtl_tcp, but only if `/data/etc/rtl_tcp.enable` exists.
-  - S80 starts dnsmasq, which serves DHCP on usb0 with no gateway or DNS.
+  - S70 starts `dcportal`, the radio web portal, under a supervisor loop.
+  - S80 starts dnsmasq, which serves DHCP on usb0 with no gateway or DNS. In AP mode it also serves DHCP on wlan0, plus DNS that answers every name with 10.42.0.1 (the captive portal). `port` must be set in only one place, `/run/dnsmasq.d/00-dns.conf`, because dnsmasq refuses to start if the keyword repeats. When that happened it took down USB DHCP too.
+- **Portal** (`portal/`, docs/portal.md) is a stdlib-only Go binary built by `br2-external/package/dcportal` using the prebuilt host Go. It opens spidev, gpiochip and i2c as root, then drops to the `radio` user. The web UI is embedded in the binary, so after a change run `$B dcportal-rebuild all`. Settings come from `/etc/default/portal`, overridden by `/data/etc/portal.conf`. The radio drivers under `portal/radio/` are derived from HackRF and Othernet code, both GPL-2.0.
 - **Secrets:** `post-build.sh` installs `secrets/authorized_keys`, and `secrets/root.hash` if it exists. Without root.hash the root password is locked, so the serial login can't work and SSH with a key is the only way in.
 
 ## Gotchas already hit
@@ -57,6 +59,7 @@ $B all                               # after editing rootfs-overlay/ or the post
   cd build/output/target && tar -cf - etc/foo | ssh root@10.10.10.10 'mount -o remount,rw / && tar -xf - -C / && sync && mount -o remount,ro /'
   ```
   Don't background the remote command with `&`, or `tar` loses its stdin.
+  If you replace a binary that is running (for example `dcportal`), `remount,ro` fails with "busy". Restart the service first, then remount.
 - **Flashing** (the card reader is usually `/dev/sdb`; check with `lsblk` and look for labels BOOT/rootfs/data). `sudo` has no TTY here, so use `pkexec`:
   ```sh
   pkexec sh -c 'dd if=…/sdcard.img of=/dev/sdX bs=4M conv=fsync && cmp -n $(stat -c%s …/sdcard.img) …/sdcard.img /dev/sdX && echo VERIFIED'
